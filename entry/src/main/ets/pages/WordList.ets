@@ -1,6 +1,5 @@
 import { preferences } from '@kit.ArkData'
-import { MenuItemModifier, router } from '@kit.ArkUI'
-import { BusinessError } from '@kit.BasicServicesKit'
+import { common } from '@kit.AbilityKit'
 
 class Word {
   title: string = ''
@@ -9,17 +8,19 @@ class Word {
 }
 
 class MyMenuItemContentModifier implements ContentModifier<MenuItemConfiguration> {
-  modifierText: string = ""
+  modifierText: string = ''
+
   constructor(text: string) {
     this.modifierText = text;
   }
+
   applyContent(): WrappedBuilder<[MenuItemConfiguration]> {
-    return wrapBuilder(MenuItemBuilder)
+    return wrapBuilder(menuItemBuilder)
   }
 }
 
 @Builder
-function MenuItemBuilder(configuration: MenuItemConfiguration) {
+function menuItemBuilder(configuration: MenuItemConfiguration) {
   Row() {
     Text((configuration.contentModifier as MyMenuItemContentModifier).modifierText)
       .fontSize(16)
@@ -31,32 +32,31 @@ function MenuItemBuilder(configuration: MenuItemConfiguration) {
   })
 }
 
-
-@Entry
 @Component
-struct WordList {
+export struct WordList {
   private wordList: Word[] = []
   @State filteredList: Word[] = []
-  @State selectedFilter: string = "learned"
+  @State selectedFilter: string = 'learned'
+  @Consume('pathStack') pathStack: NavPathStack;
 
   aboutToAppear() {
     this.loadWordsFromStorage()
   }
 
   async loadWordsFromStorage() {
-    const context = getContext(this);
+    const context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
     const prefs = await preferences.getPreferences(context, 'words-storage');
     const allEntries = await prefs.getAll() as Record<string, string>;
 
     const words: Word[] = []
 
-    for (const key of Object.keys(allEntries)) {
-      const raw = allEntries[key]
+    for (const input of Object.keys(allEntries)) {
+      const raw = allEntries[input]
       try {
         const word: Word = JSON.parse(raw)
         words.push(word)
       } catch (e) {
-        console.error(`[LOAD ERROR] ${key}`)
+        console.error(`[LOAD ERROR] ${input}`)
       }
     }
 
@@ -69,51 +69,51 @@ struct WordList {
   }
 
   build() {
-    Row() {
-      Column() {
-        Row(){
-          Image($r('app.media.round'))
-            .width('11%')
-            .onClick(() => {
-              router.pushUrl({url: 'pages/Second'}).then(() => {
-              }).catch((err: BusinessError) => {
-                console.error(`error code is ${err.code}, error message is ${err.message}`)
+    NavDestination() {
+      Row() {
+        Column() {
+          Row() {
+            Image($r('app.media.round'))
+              .width('11%')
+              .onClick(() => {
+                this.pathStack.pushPathByName('Second', null)
               })
-            })
-          Select([
-            { value: 'Learned' },
-            { value: 'Not learned' }
-          ])
-            .value(this.selectedFilter === 'learned' ? 'Learned' : 'Not learned')
-            .onSelect((index: number, text?: string) => {
-              if (text === 'Learned') {
-                this.selectedFilter = 'learned'
-              } else if (text === 'Not learned') {
-                this.selectedFilter = 'not_learned'
-              }
-              this.filterWords(this.selectedFilter)
-            })
-            .margin(10)
-        }
-
-        Scroll() {
-          Column() {
-            ForEach(this.filteredList, (item: Word) => {
-              Column() {
-                Text(item.title).fontSize(18).fontWeight(FontWeight.Bold)
-                Text(item.description).fontSize(14).fontColor(Color.Grey)
-              }.padding(15)
-            })
+            Select([
+              { value: 'Learned' },
+              { value: 'Not learned' }
+            ])
+              .value(this.selectedFilter === 'learned' ? 'Learned' : 'Not learned')
+              .onSelect((index: number, text?: string) => {
+                if (text === 'Learned') {
+                  this.selectedFilter = 'learned'
+                } else if (text === 'Not learned') {
+                  this.selectedFilter = 'not_learned'
+                }
+                this.filterWords(this.selectedFilter)
+              })
+              .margin(10)
           }
+
+          Scroll() {
+            Column() {
+              ForEach(this.filteredList, (item: Word) => {
+                Column() {
+                  Text(item.title).fontSize(18).fontWeight(FontWeight.Bold)
+                  Text(item.description).fontSize(14).fontColor(Color.Grey)
+                }.padding(15)
+              })
+            }
+          }
+          .scrollable(ScrollDirection.Vertical)
         }
-        .scrollable(ScrollDirection.Vertical)
+        .height('70%')
+        .width('100%')
+        .padding({
+          bottom: 15
+        })
       }
-      .height('70%')
-      .width('100%')
-      .padding({
-        bottom: 15
-      })
-    }
-    .height('100%')
+      .height('100%')
+    }.hideTitleBar(true)
+    .hideBackButton(true)
   }
 }

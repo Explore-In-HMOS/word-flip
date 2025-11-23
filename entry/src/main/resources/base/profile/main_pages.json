@@ -1,9 +1,5 @@
 {
   "src": [
-    "pages/Index",
-    "pages/Second",
-    "pages/Exercise",
-    "pages/AddWord",
-    "pages/WordList"
+    "pages/Index"
   ]
 }

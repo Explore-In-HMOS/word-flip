@@ -1,6 +1,8 @@
-import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
+import { AbilityConstant, common, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
+import GlobalContext from '../service/GlobalContext';
+
 
 const DOMAIN = 0x0000;
 
@@ -8,6 +10,12 @@ export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     this.context.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
+
+
+    if (want.abilityName !== undefined) {
+      hilog.info(DOMAIN, launchParam.launchReason.toString(), '%{public}s', 'Ability onCreate');
+    }
+
   }
 
   onDestroy(): void {
@@ -24,6 +32,11 @@ export default class EntryAbility extends UIAbility {
         return;
       }
       hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
+      if (!err.code) {
+        const context = this.context;
+        GlobalContext.getInstance().saveContext(context);
+      }
+
     });
   }
 
@@ -42,3 +55,4 @@ export default class EntryAbility extends UIAbility {
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onBackground');
   }
 }
+
