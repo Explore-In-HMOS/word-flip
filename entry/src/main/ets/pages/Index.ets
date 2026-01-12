@@ -6,7 +6,7 @@ import { WordList } from './WordList';
 @Entry
 @Component
 struct Index {
-  @State message: string = 'Word Flip';
+  message: string = 'Word Flip';
   @Provide('pathStack') pathStack: NavPathStack = new NavPathStack()
 
   @Builder
@@ -67,7 +67,7 @@ struct Index {
                       startMillis: 2000,
                       endMillis: 6000,
                       curve: Curve.EaseIn
-                    },
+                    }
                   ]
                 }
               },

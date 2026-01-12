@@ -29,7 +29,7 @@ export struct AddWord {
     const allEntries = await prefs.getAll() as Record<string, string>;
 
     const input = Object.keys(allEntries);
-    console.info(`[STORAGE] Kayıtlı kelime sayısı: ${input.length}`);
+    console.info(`[STORAGE] Count of Saved Words: ${input.length}`);
 
     for (const inputAll of input) {
       const raw = allEntries[inputAll];
@@ -44,7 +44,6 @@ export struct AddWord {
 
   build() {
     NavDestination() {
-      Row() {
         Column() {
           Flex({ justifyContent: FlexAlign.Center, alignItems: ItemAlign.Center, direction: FlexDirection.Column }) {
             Image($r('app.media.round'))
@@ -107,15 +106,6 @@ export struct AddWord {
                 };
 
                 this.saveWordToStorage(newWord);
-                AlertDialog.show({
-                  title: '',
-                  message: 'Saved!',
-                  confirm: {
-                    value: 'Ok',
-                    action: () => {
-                    },
-                  }
-                })
                 this.logAllSavedWords();
                 this.newTitle = '';
                 this.newDescription = '';
@@ -127,7 +117,6 @@ export struct AddWord {
           .width('100%')
         }
         .height('100%')
-      }
     }.hideTitleBar(true)
     .hideBackButton(true)
   }

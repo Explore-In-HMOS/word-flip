@@ -1,7 +1,6 @@
 import { AbilityConstant, common, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
-import GlobalContext from '../service/GlobalContext';
 
 
 const DOMAIN = 0x0000;
@@ -32,11 +31,6 @@ export default class EntryAbility extends UIAbility {
         return;
       }
       hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
-      if (!err.code) {
-        const context = this.context;
-        GlobalContext.getInstance().saveContext(context);
-      }
-
     });
   }
 

@@ -12,9 +12,8 @@ class Word {
 export struct Exercise {
   @State selectedWord: Word = new Word();
   @State showDescription: boolean = false;
-  @State rotateY: number = 0;
-  @State rotateAngle: number = 0
-  @State lastWordIndex: number = -1;
+  rotateAngle: number = 0
+  lastWordIndex: number = -1;
   private wordList: Word[] = [];
   @Consume('pathStack') pathStack: NavPathStack;
 
@@ -70,13 +69,6 @@ export struct Exercise {
   }
 
   rotateAndNext() {
-    animateTo({
-      duration: 500,
-      curve: Curve.EaseInOut
-    }, () => {
-      this.rotateAngle = 0;
-    });
-
     setTimeout(() => {
       this.showDescription = false;
       this.selectRandomWord();
@@ -103,9 +95,9 @@ export struct Exercise {
         this.wordList[index].status = status;
       }
 
-      console.info(`[STATUS UPDATE] '${title}' -> ${status}`);
+      console.info(`[STATUS UPDATE] ${title} -> ${status}`);
     } catch (e) {
-      console.error(`[STATUS ERROR] '${title}' güncellenemedi`);
+      console.error(`[STATUS ERROR] ${title}`);
     }
   }
 
@@ -174,9 +166,8 @@ export struct Exercise {
               angle: this.rotateAngle
             })
             .animation({ duration: 500, curve: Curve.EaseInOut })
-          }
+          }.width('100%')
 
-          Row() {
             Flex({ justifyContent: FlexAlign.SpaceEvenly }) {
               Button() {
                 Image($r('app.media.close'))
@@ -200,12 +191,6 @@ export struct Exercise {
               .width('35%')
               .height('15%')
               .onClick(() => {
-                animateTo({
-                  duration: 500,
-                  curve: Curve.EaseInOut
-                }, () => {
-                  this.rotateAngle += 180;
-                });
                 setTimeout(() => {
                   this.showDescription = !this.showDescription;
                 }, 250);
@@ -226,9 +211,7 @@ export struct Exercise {
                 this.updateWordStatus(this.selectedWord.title, 'learned');
                 this.rotateAndNext();
               })
-
             }
-          }
         }
         .width('100%')
       }

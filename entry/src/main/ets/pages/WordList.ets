@@ -101,7 +101,7 @@ export struct WordList {
                   Text(item.title).fontSize(18).fontWeight(FontWeight.Bold)
                   Text(item.description).fontSize(14).fontColor(Color.Grey)
                 }.padding(15)
-              })
+              },(item: string, index: number) => item)
             }
           }
           .scrollable(ScrollDirection.Vertical)
