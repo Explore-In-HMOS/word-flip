@@ -94,17 +94,23 @@ export struct WordList {
               .margin(10)
           }
 
-          Scroll() {
-            Column() {
-              ForEach(this.filteredList, (item: Word) => {
-                Column() {
-                  Text(item.title).fontSize(18).fontWeight(FontWeight.Bold)
-                  Text(item.description).fontSize(14).fontColor(Color.Grey)
-                }.padding(15)
-              },(item: string, index: number) => item)
-            }
+          List() {
+            Repeat<Word>(this.filteredList)
+              .each((entry: RepeatItem<Word>) => {
+                ListItem() {
+                  Column() {
+                    Text(entry.item.title).fontSize(18).fontWeight(FontWeight.Bold)
+                    Text(entry.item.description).fontSize(14).fontColor(Color.Grey)
+                  }
+                  .padding(15)
+                  .width('100%')
+                }
+              })
+              .key((item: Word): string => item.title)
+              .virtualScroll()
           }
-          .scrollable(ScrollDirection.Vertical)
+          .layoutWeight(1)
+          .width('100%')
         }
         .height('70%')
         .width('100%')
